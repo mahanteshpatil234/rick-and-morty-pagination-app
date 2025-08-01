@@ -34,3 +34,13 @@ npm run dev
 ```bash
 npm run build
 ```
+
+## Screenshots
+1.
+<img width="517" height="756" alt="image" src="https://github.com/user-attachments/assets/06c6e9e4-753e-420d-8761-8f3b1672f7d9" />
+
+2.
+<img width="561" height="622" alt="image" src="https://github.com/user-attachments/assets/f8707ffd-6ce4-400d-8863-4b5eee1800ad" />
+
+3.
+<img width="408" height="691" alt="image" src="https://github.com/user-attachments/assets/29d5531a-6596-4d32-9d65-fe46682ca874" />
