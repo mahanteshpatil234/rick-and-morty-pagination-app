@@ -1,53 +1,49 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import {
   useReactTable,
   getCoreRowModel,
   flexRender,
   type ColumnDef,
 } from "@tanstack/react-table";
-import { fetchCharacters, type Character } from "../api/characterAPI";
 import { useSearch, useNavigate } from "@tanstack/react-router";
+import { useCharactersQuery } from "../queries/characterQueries";
+import type { Character } from "../types/character";
 
 export function CharacterList() {
   const search = useSearch({ from: "/" });
   const page = parseInt(search.page ?? "1");
   const navigate = useNavigate();
 
-  const { data, isPending, error, refetch } = useQuery({
-    queryKey: ["characters", page],
-    queryFn: () => fetchCharacters(page),
-    placeholderData: (prev) => prev,
-  });
+  const { data, isPending, error, refetch } = useCharactersQuery(page);
 
-  const columns = useMemo<ColumnDef<Character>[]>(
-    () => [
-      { header: "ID", accessorKey: "id" },
-      {
-        header: "Name",
-        accessorKey: "name",
-        cell: (info) => (
-          <span
-            style={{ color: "blue", cursor: "pointer" }}
-            onClick={() =>
-              navigate({
-                to: "/character/$id",
-                params: { id: String(info.row.original.id) },
-              })
-            }
-          >
-            {info.getValue() as string}
-          </span>
-        ),
-      },
-      { header: "Status", accessorKey: "status" },
-      { header: "Species", accessorKey: "species" },
-    ],
-    [navigate]
-  );
+  // If data is still loading or there was an error,
+  // use a placeholder (empty) data object temporarily
+  const safeData = isPending || error || !data ? { results: [] } : data;
+
+  const columns: ColumnDef<Character>[] = [
+    { header: "ID", accessorKey: "id" },
+    {
+      header: "Name",
+      accessorKey: "name",
+      cell: (info) => (
+        <span
+          style={{ color: "blue", cursor: "pointer" }}
+          onClick={() =>
+            navigate({
+              to: "/character/$id",
+              params: { id: String(info.row.original.id) },
+            })
+          }
+        >
+          {info.getValue() as string}
+        </span>
+      ),
+    },
+    { header: "Status", accessorKey: "status" },
+    { header: "Species", accessorKey: "species" },
+  ];
 
   const table = useReactTable({
-    data: data?.results ?? [],
+    data: safeData.results,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });

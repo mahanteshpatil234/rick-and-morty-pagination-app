@@ -1,14 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import { fetchCharacterById } from "../api/characterAPI";
 import { useParams } from "@tanstack/react-router";
+import { useCharacterQuery } from "../queries/characterQueries";
 
 export function CharacterDetail() {
-  const { id } = useParams({ from: "/character/$id" });
-
-  const { data, isPending, error } = useQuery({
-    queryKey: ["character", id],
-    queryFn: () => fetchCharacterById(id),
-  });
+  const { id } = useParams({ from: "/character/$id" }); // Using useParams because the route path is /character/:id, which matches a URL like /character/1
+  const { data, isPending, error } = useCharacterQuery(id);
 
   if (isPending) return <p>Loading character...</p>;
   if (error) return <p>Error loading character.</p>;
